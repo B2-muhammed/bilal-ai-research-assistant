@@ -53,7 +53,8 @@ class InferenceEngine:
                     for fact in self.knowledge_base.find_fact(
                         condition.fact_name
                     )
-                    if fact.value == condition.expected_value
+                    if type(fact.value) is type(condition.expected_value)
+                    and fact.value == condition.expected_value
                 ]
 
                 if not matches:
