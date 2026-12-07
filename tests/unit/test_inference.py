@@ -218,3 +218,59 @@ def test_run_without_rules_returns_empty_list():
     engine = InferenceEngine(KnowledgeBase())
 
     assert engine.run() == []
+
+
+@pytest.mark.parametrize(
+    ("fact_value", "expected_value"),
+    [
+        pytest.param(True, 1, id="true-fact-int-condition"),
+        pytest.param(1, True, id="int-fact-true-condition"),
+        pytest.param(False, 0, id="false-fact-int-condition"),
+        pytest.param(0, False, id="int-fact-false-condition"),
+    ],
+)
+def test_rule_does_not_fire_for_equal_values_of_different_types(
+    fact_value, expected_value
+):
+    kb = KnowledgeBase()
+    kb.add_fact(Fact("tests_present", fact_value, "test_source"))
+
+    engine = InferenceEngine(kb)
+    engine.add_rule(
+        create_rule(
+            conditions=(Condition("tests_present", expected_value),)
+        )
+    )
+
+    results = engine.run()
+
+    assert results[0].fired is False
+    assert results[0].conclusion is None
+
+
+@pytest.mark.parametrize(
+    ("fact_value", "expected_value"),
+    [
+        pytest.param(True, True, id="bool"),
+        pytest.param(1, 1, id="int"),
+        pytest.param(1.0, 1.0, id="float"),
+        pytest.param("x", "x", id="str"),
+    ],
+)
+def test_rule_fires_for_equal_values_of_the_same_type(
+    fact_value, expected_value
+):
+    kb = KnowledgeBase()
+    kb.add_fact(Fact("tests_present", fact_value, "test_source"))
+
+    engine = InferenceEngine(kb)
+    engine.add_rule(
+        create_rule(
+            conditions=(Condition("tests_present", expected_value),)
+        )
+    )
+
+    results = engine.run()
+
+    assert results[0].fired is True
+    assert results[0].conclusion is not None
