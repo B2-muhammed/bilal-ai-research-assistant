@@ -1,3 +1,4 @@
+
 import pytest
 
 from baira.inference import InferenceEngine
@@ -66,7 +67,9 @@ def test_reject_duplicate_rule_id():
 
 def test_rule_fires_when_condition_matches():
     kb = KnowledgeBase()
-    kb.add_fact(Fact("tests_present", True, "test_source"))
+    kb.add_fact(
+        Fact("tests_present", True, "test_source")
+    )
 
     engine = InferenceEngine(kb)
     engine.add_rule(create_rule())
@@ -90,7 +93,9 @@ def test_rule_does_not_fire_when_fact_is_missing():
 
 def test_rule_does_not_fire_when_value_mismatches():
     kb = KnowledgeBase()
-    kb.add_fact(Fact("tests_present", False, "test_source"))
+    kb.add_fact(
+        Fact("tests_present", False, "test_source")
+    )
 
     engine = InferenceEngine(kb)
     engine.add_rule(create_rule())
@@ -103,7 +108,9 @@ def test_rule_does_not_fire_when_value_mismatches():
 
 def test_all_conditions_must_match():
     kb = KnowledgeBase()
-    kb.add_fact(Fact("tests_present", True, "test_source"))
+    kb.add_fact(
+        Fact("tests_present", True, "test_source")
+    )
 
     conditions = (
         Condition("tests_present", True),
@@ -133,7 +140,9 @@ def test_supporting_facts_are_recorded():
 
 def test_conclusion_has_rule_provenance():
     kb = KnowledgeBase()
-    kb.add_fact(Fact("tests_present", True, "test_source"))
+    kb.add_fact(
+        Fact("tests_present", True, "test_source")
+    )
 
     engine = InferenceEngine(kb)
     engine.add_rule(create_rule(rule_id="R010"))
@@ -145,7 +154,9 @@ def test_conclusion_has_rule_provenance():
 
 def test_explanation_is_recorded():
     kb = KnowledgeBase()
-    kb.add_fact(Fact("tests_present", True, "test_source"))
+    kb.add_fact(
+        Fact("tests_present", True, "test_source")
+    )
 
     engine = InferenceEngine(kb)
     engine.add_rule(create_rule())
@@ -158,7 +169,9 @@ def test_explanation_is_recorded():
 
 def test_inference_does_not_modify_knowledge_base():
     kb = KnowledgeBase()
-    kb.add_fact(Fact("tests_present", True, "test_source"))
+    kb.add_fact(
+        Fact("tests_present", True, "test_source")
+    )
 
     engine = InferenceEngine(kb)
     engine.add_rule(create_rule())
@@ -166,6 +179,38 @@ def test_inference_does_not_modify_knowledge_base():
     engine.run()
 
     assert len(kb.get_facts()) == 1
+    assert kb.find_fact("repository_ready") == []
+
+
+def test_multiple_matching_facts_are_recorded():
+    kb = KnowledgeBase()
+
+    fact_one = Fact(
+        "tests_present",
+        True,
+        "source_one",
+    )
+    fact_two = Fact(
+        "tests_present",
+        True,
+        "source_two",
+    )
+
+    kb.add_fact(fact_one)
+    kb.add_fact(fact_two)
+
+    engine = InferenceEngine(kb)
+    engine.add_rule(create_rule())
+
+    results = engine.run()
+
+    assert results[0].fired is True
+    assert results[0].supporting_facts == (
+        fact_one,
+        fact_two,
+    )
+
+    assert len(kb.get_facts()) == 2
     assert kb.find_fact("repository_ready") == []
 
 
