@@ -25,6 +25,7 @@ class Rule:
     conditions: tuple[Condition, ...]
     conclusion_name: str
     conclusion_value: Any
+    revision: str | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.rule_id, str) or not self.rule_id.strip():
@@ -41,3 +42,9 @@ class Rule:
 
         if not isinstance(self.conclusion_name, str) or not self.conclusion_name.strip():
             raise ValueError("Conclusion name cannot be empty.")
+
+        if self.revision is not None:
+            if not isinstance(self.revision, str):
+                raise TypeError("Rule revision must be a string or None.")
+            if not self.revision.strip():
+                raise ValueError("Rule revision cannot be empty.")
